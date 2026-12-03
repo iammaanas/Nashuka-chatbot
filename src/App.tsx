@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Landmark, Wallet, CreditCard, ArrowLeftRight, CircleHelp, Headset, Settings, ShieldCheck, Send, RotateCcw, Trash2, ChevronDown, ChevronUp, Calculator, Search, Sun, Moon, MessageCircle, Sparkles, Phone, Mail, X, Plus, Pencil, Download, Upload, CheckCircle2, Bot, Clock3, Menu } from 'lucide-react';
 
 type FAQ = { id:string; category:string; question:string; answer:string; keywords:string[]; related:string[] };
@@ -105,7 +105,7 @@ function App(){
  function resetChat(){setMessages([{id:Date.now(),role:'bot',text:settings.welcome,time:now(),suggestions:['Savings Accounts','Loans & Advances','Debit Cards','Banking Services']}]);setPage('home');setSummary(false)}
  function saveFaq(){if(!newFaq.question.trim()||!newFaq.answer.trim())return;const item:FAQ={id:editId||'custom-'+Date.now(),category:newFaq.category,question:newFaq.question,answer:newFaq.answer,keywords:newFaq.keywords.split(',').map(x=>x.trim()).filter(Boolean),related:[]};setFaqs(old=>editId?old.map(f=>f.id===editId?item:f):[item,...old]);setNewFaq({question:'',answer:'',category:'Savings Accounts',keywords:''});setEditId(null)}
  function exportFaq(){const blob=new Blob([JSON.stringify(faqs,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bankbuddy-faqs.json';a.click();URL.revokeObjectURL(a.href)}
- function importFaq(e:React.ChangeEvent<HTMLInputElement>){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(String(reader.result));if(Array.isArray(data)&&data.every(x=>x.question&&x.answer)){setFaqs(data);alert('FAQ data imported.')}else alert('That JSON does not look like a BankBuddy FAQ list.')}catch{alert('Could not read this JSON file.')}};reader.readAsText(file)}
+ function importFaq(e:ChangeEvent<HTMLInputElement>){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(String(reader.result));if(Array.isArray(data)&&data.every(x=>x.question&&x.answer)){setFaqs(data);alert('FAQ data imported.')}else alert('That JSON does not look like a BankBuddy FAQ list.')}catch{alert('Could not read this JSON file.')}};reader.readAsText(file)}
  const filteredFaqs=faqs.filter(f=>(f.question+' '+f.answer+' '+f.keywords.join(' ')).toLowerCase().includes(faqSearch.toLowerCase()));
  const cardIcon=[Wallet,Landmark,CreditCard,ArrowLeftRight,CircleHelp,Headset];
  return <div className={settings.dark?'app dark':'app'} style={{fontSize:settings.font==='small'?13:settings.font==='large'?16:14}}>
